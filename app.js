@@ -16,7 +16,7 @@ const renderOriginal=render;
 render=function(){renderOriginal();
   if(view==='settings'){
     const card=$('#content .card');
-    card.insertAdjacentHTML('beforeend',`<hr><h3>화면과 설치</h3><button id="theme-toggle">라이트 / 다크 모드 전환</button><p class="muted">iPhone: Safari 공유 → 홈 화면에 추가. Android: Chrome 메뉴 → 앱 설치 또는 홈 화면에 추가.</p><p>앱 버전 0.5.0 · 2026-11-29</p><p>서버 없이 기기에 저장 · 앱을 열어 알림 확인</p>`);
+    card.insertAdjacentHTML('beforeend',`<hr><h3>화면과 설치</h3><button id="theme-toggle">라이트 / 다크 모드 전환</button><p class="muted">iPhone: Safari 공유 → 홈 화면에 추가. Android: Chrome 메뉴 → 앱 설치 또는 홈 화면에 추가.</p><p>앱 버전 0.6.0 · 2026-11-29</p><p>서버 없이 기기에 저장 · 앱을 열어 알림 확인</p>`);
     $('#theme-toggle').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('my-campus-theme',dark?'dark':'light')};
   }
   if(view==='dates'){
