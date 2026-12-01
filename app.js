@@ -16,7 +16,7 @@ const renderOriginal=render;
 render=function(){renderOriginal();
   if(view==='settings'){
     const card=$('#content .card');
-    card.insertAdjacentHTML('beforeend',`<hr><h3>화면과 설치</h3><button id="theme-toggle">라이트 / 다크 모드 전환</button><p class="muted">iPhone: Safari 공유 → 홈 화면에 추가. Android: Chrome 메뉴 → 앱 설치 또는 홈 화면에 추가.</p><p>앱 버전 0.7.0 · 2026-11-30</p><p>서버 없이 기기에 저장 · 앱을 열어 알림 확인</p>`);
+    card.insertAdjacentHTML('beforeend',`<hr><h3>화면과 설치</h3><button id="theme-toggle">라이트 / 다크 모드 전환</button><p class="muted">iPhone: Safari 공유 → 홈 화면에 추가. Android: Chrome 메뉴 → 앱 설치 또는 홈 화면에 추가.</p><p>앱 버전 0.7.1 · 2026-12-01</p><p>서버 없이 기기에 저장 · 앱을 열어 알림 확인</p>`);
     $('#theme-toggle').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('my-campus-theme',dark?'dark':'light')};
   }
   if(view==='dates'){
@@ -38,11 +38,12 @@ function exportCalendar(){
  const url=URL.createObjectURL(new Blob([folded.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='my-campus-calendar.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 render();
+window.checkCampusUpdate=async function(){const status=document.querySelector('#update-check-status');const show=s=>{if(status)status.textContent=s};if(!navigator.onLine){show('오프라인입니다. 인터넷 연결 후 다시 확인해 주세요.');return}if(!('serviceWorker'in navigator)){show('이 환경에서는 업데이트 확인을 지원하지 않습니다.');return}show('새 버전을 확인하고 있습니다…');try{const reg=await navigator.serviceWorker.getRegistration('./');if(!reg){show('앱 업데이트 등록을 찾지 못했습니다. 앱을 다시 열어 주세요.');return}await reg.update();let worker=reg.installing;if(worker){await new Promise(resolve=>{const timeout=setTimeout(resolve,12000);worker.addEventListener('statechange',()=>{if(['installed','activated','redundant'].includes(worker.state)){clearTimeout(timeout);resolve()}});if(['installed','activated','redundant'].includes(worker.state)){clearTimeout(timeout);resolve()}})}if(reg.waiting){show('새 버전이 준비됐습니다. 화면 맨 위의 업데이트 버튼을 눌러 주세요.');window.showCampusUpdate?.()}else if(worker?.state==='redundant')show('새 버전을 준비하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');else if(reg.installing)show('새 버전을 준비하고 있습니다. 잠시 후 다시 확인해 주세요.');else show('새 버전이 감지되지 않았습니다. 배포 직후라면 잠시 후 다시 확인해 주세요.')}catch{show('업데이트 확인에 실패했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.')}};
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
  let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}});
- navigator.serviceWorker.register('./sw.js').then(reg=>{
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   const offer=()=>{if(!reg.waiting||!navigator.serviceWorker.controller||$('#update-notice'))return;const box=document.createElement('div');box.id='update-notice';box.className='notice';box.innerHTML='새 버전이 준비되었습니다. <button id="update-app">업데이트</button>';document.querySelector('main').prepend(box);$('#update-app').onclick=()=>reg.waiting?.postMessage('SKIP_WAITING')};
-  offer();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'){offer();setTimeout(offer,1000)}})});
+  window.showCampusUpdate=offer;offer();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'){offer();setTimeout(offer,1000)}})});
   const checkUpdate=()=>reg.update().then(offer).catch(()=>{});checkUpdate();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
  }).catch(()=>{const n=document.createElement('p');n.className='notice';n.textContent='오프라인 앱 등록에 실패했습니다. HTTPS 연결을 확인하세요.';document.querySelector('main').prepend(n)});
